@@ -1,0 +1,29 @@
+[server]
+host = "127.0.0.1"
+port = 8080
+static_dir = "web/static"
+
+# [streams]
+
+[mediakit]
+enabled = true
+auto_start = true
+rtsp_port = 554
+http_port = 8889
+docker_image = "zlmediakit/zlmediakit:master"
+
+[ffmpeg]
+binary_path = "/opt/homebrew/bin/ffmpeg"                     # FFmpeg 可执行文件路径
+# timeout = 30                        # 启动超时(秒)
+# restart_attempts = 3                # 重启尝试次数
+# restart_delay = 5                   # 重启延迟(秒)
+default_codec = "copy"
+default_bitrate = 2000000
+default_resolution = "1920x1080"
+log_level = "info"
+
+
+[performance]
+monitoring_enabled = true
+max_concurrent_streams = 10
+max_total_bitrate = 104857600  # 100 Mbps

@@ -1,0 +1,42 @@
+[server]
+host = "127.0.0.1"
+port = 8080
+static_dir = "web"
+
+[mediakit]
+enabled = true
+docker_image = "zlmediakit/zlmediakit:master"
+rtsp_port = 554
+http_port = 8080
+auto_start = true
+
+[ffmpeg]
+binary_path = "ffmpeg"
+default_codec = "copy"
+default_bitrate = 2000000
+default_resolution = "1920x1080"
+log_level = "info"
+
+[[streams]]
+id = "test1"
+name = "test1"
+video_path = "/tmp/test.mp4"
+rtsp_url = "rtsp://127.0.0.1:554/live/test1"
+codec = "copy"
+bitrate = 2000
+loop_count = -1
+enabled = true
+created_at = "1970-01-01T00:00:00Z"
+updated_at = "1970-01-01T00:00:00Z"
+
+[[streams]]
+id = "test2"
+name = "test2"
+video_path = "/tmp/test.mp4"
+rtsp_url = "rtsp://127.0.0.1:554/live/test2"
+codec = "copy"
+bitrate = 2000
+loop_count = -1
+enabled = true
+created_at = "1970-01-01T00:00:00Z"
+updated_at = "1970-01-01T00:00:00Z"

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RTSP工具测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .btn {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background: #007bff;
+            color: white;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 4px;
+            z-index: 10000;
+        }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-family: monospace;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>RTSP视频流推流工具 - 功能测试</h1>
+    
+    <div class="test-section">
+        <h2>1. 基础功能测试</h2>
+        <button class="btn" onclick="testBasicFunctions()">测试基础功能</button>
+        <button class="btn" onclick="testModalManager()">测试模态框</button>
+        <button class="btn" onclick="testEventBus()">测试事件总线</button>
+        <div id="basic-log" class="log"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. API测试</h2>
+        <button class="btn" onclick="testAPI()">测试API连接</button>
+        <button class="btn" onclick="testWebSocket()">测试WebSocket</button>
+        <div id="api-log" class="log"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>3. UI组件测试</h2>
+        <button class="btn" onclick="createTestStreamCard()">创建测试流卡片</button>
+        <button class="btn" onclick="testFormValidation()">测试表单验证</button>
+        <div id="ui-log" class="log"></div>
+        <div id="stream-cards"></div>
+    </div>
+
+    <!-- 测试模态框 -->
+    <div id="test-modal" class="modal">
+        <div class="modal-content">
+            <h3>测试模态框</h3>
+            <p>这是一个测试模态框，用于验证模态框管理器是否正常工作。</p>
+            <button class="btn" onclick="closeTestModal()">关闭</button>
+        </div>
+    </div>
+
+    <script>
+        // 简化的工具函数
+        function log(elementId, message) {
+            const logElement = document.getElementById(elementId);
+            if (logElement) {
+                const timestamp = new Date().toLocaleTimeString();
+                logElement.innerHTML += `[${timestamp}] ${message}<br>`;
+                logElement.scrollTop = logElement.scrollHeight;
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // 简化的事件总线
+        class SimpleEventBus {
+            constructor() {
+                this.events = {};
+            }
+
+            on(event, callback) {
+                if (!this.events[event]) {
+                    this.events[event] = [];
+                }
+                this.events[event].push(callback);
+            }
+
+            emit(event, data) {
+                if (this.events[event]) {
+                    this.events[event].forEach(callback => callback(data));
+                }
+            }
+        }
+
+        const eventBus = new SimpleEventBus();
+
+        // 简化的模态框管理器
+        class SimpleModalManager {
+            constructor() {
+                this.modals = {};
+                this.init();
+            }
+
+            init() {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    this.modals[modal.id] = modal;
+                });
+            }
+
+            open(modalId) {
+                const modal = this.modals[modalId];
+                if (modal) {
+                    modal.classList.add('show');
+                    return true;
+                }
+                return false;
+            }
+
+            close(modalId) {
+                const modal = this.modals[modalId];
+                if (modal) {
+                    modal.classList.remove('show');
+                    return true;
+                }
+                return false;
+            }
+        }
+
+        const modalManager = new SimpleModalManager();
+
+        // 测试函数
+        function testBasicFunctions() {
+            log('basic-log', '开始测试基础功能...');
+            
+            try {
+                // 测试事件总线
+                eventBus.on('test', (data) => {
+                    log('basic-log', `事件总线接收到数据: ${JSON.stringify(data)}`);
+                });
+                eventBus.emit('test', { message: 'Hello World' });
+                
+                // 测试模态框
+                const opened = modalManager.open('test-modal');
+                log('basic-log', `模态框打开: ${opened ? '成功' : '失败'}`);
+                
+                // 测试工具函数
+                showToast('基础功能测试完成', 'success');
+                log('basic-log', '基础功能测试完成');
+                
+            } catch (error) {
+                log('basic-log', `错误: ${error.message}`);
+                showToast('基础功能测试失败', 'error');
+            }
+        }
+
+        function testModalManager() {
+            log('basic-log', '测试模态框管理器...');
+            
+            const modal = document.getElementById('test-modal');
+            if (modal) {
+                modal.classList.add('show');
+                log('basic-log', '模态框已打开');
+                showToast('模态框测试成功', 'success');
+            } else {
+                log('basic-log', '找不到测试模态框');
+                showToast('模态框测试失败', 'error');
+            }
+        }
+
+        function closeTestModal() {
+            const modal = document.getElementById('test-modal');
+            if (modal) {
+                modal.classList.remove('show');
+                log('basic-log', '模态框已关闭');
+            }
+        }
+
+        function testEventBus() {
+            log('basic-log', '测试事件总线...');
+            
+            eventBus.on('test-event', (data) => {
+                log('basic-log', `收到事件: ${JSON.stringify(data)}`);
+            });
+            
+            eventBus.emit('test-event', { test: true, timestamp: Date.now() });
+            showToast('事件总线测试完成', 'success');
+        }
+
+        function testAPI() {
+            log('api-log', '测试API连接...');
+            
+            fetch('/api/system/status')
+                .then(response => response.json())
+                .then(data => {
+                    log('api-log', `API响应成功: ${JSON.stringify(data)}`);
+                    showToast('API连接测试成功', 'success');
+                })
+                .catch(error => {
+                    log('api-log', `API连接失败: ${error.message}`);
+                    showToast('API连接测试失败', 'error');
+                });
+        }
+
+        function testWebSocket() {
+            log('api-log', '测试WebSocket连接...');
+            
+            try {
+                const ws = new WebSocket('ws://127.0.0.1:8080/ws');
+                
+                ws.onopen = () => {
+                    log('api-log', 'WebSocket连接成功');
+                    showToast('WebSocket连接测试成功', 'success');
+                    ws.close();
+                };
+                
+                ws.onerror = (error) => {
+                    log('api-log', `WebSocket错误: ${error}`);
+                    showToast('WebSocket连接测试失败', 'error');
+                };
+                
+                ws.onclose = () => {
+                    log('api-log', 'WebSocket连接已关闭');
+                };
+                
+            } catch (error) {
+                log('api-log', `WebSocket测试失败: ${error.message}`);
+                showToast('WebSocket连接测试失败', 'error');
+            }
+        }
+
+        function createTestStreamCard() {
+            log('ui-log', '创建测试流卡片...');
+            
+            const container = document.getElementById('stream-cards');
+            const card = document.createElement('div');
+            card.style.cssText = `
+                background: white;
+                border: 1px solid #ddd;
+                border-radius: 8px;
+                padding: 15px;
+                margin: 10px 0;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            `;
+            
+            card.innerHTML = `
+                <h3>测试推流</h3>
+                <p>状态: <span style="color: green;">运行中</span></p>
+                <p>RTSP地址: rtsp://127.0.0.1:554/test</p>
+                <button class="btn" onclick="this.parentElement.remove()">删除</button>
+            `;
+            
+            container.appendChild(card);
+            log('ui-log', '测试流卡片创建成功');
+            showToast('UI组件测试成功', 'success');
+        }
+
+        function testFormValidation() {
+            log('ui-log', '测试表单验证...');
+            
+            const testData = {
+                name: '测试推流',
+                video_path: '/test/video.mp4',
+                rtsp_url: 'rtsp://127.0.0.1:554/test'
+            };
+            
+            // 简单验证
+            if (!testData.name || !testData.video_path || !testData.rtsp_url) {
+                log('ui-log', '表单验证失败: 缺少必填字段');
+                showToast('表单验证失败', 'error');
+                return;
+            }
+            
+            if (!testData.rtsp_url.startsWith('rtsp://')) {
+                log('ui-log', '表单验证失败: RTSP地址格式错误');
+                showToast('表单验证失败', 'error');
+                return;
+            }
+            
+            log('ui-log', '表单验证通过');
+            showToast('表单验证测试成功', 'success');
+        }
+
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            log('basic-log', '测试页面加载完成');
+            showToast('测试页面已就绪', 'info');
+        });
+    </script>
+</body>
+</html>
